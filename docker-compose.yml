@@ -1,0 +1,63 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: concert-memoirs-app
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      # 容器内通过 compose 网络的服务名 mysql 访问数据库（不是 127.0.0.1:3456）
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-concert}:${MYSQL_PASSWORD:-concert123456}@mysql:3306/${MYSQL_DATABASE:-concert_memoirs}?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-me-please}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+    # 把容器内 8000 端口映射到本机 127.0.0.1:8000，文档：http://127.0.0.1:8000/docs
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      # 挂载项目源码，改代码后 fastapi dev 自动热重载
+      - .:/app
+      # 容器内的 .venv 单独放数据卷，避免用到宿主机 macOS 的 .venv
+      - venv:/app/.venv
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  mysql:
+    image: mysql:8.4
+    container_name: concert-memoirs-mysql
+    restart: unless-stopped
+    # 这些变量来自项目根目录的 .env，仅在 MySQL 第一次初始化数据卷时生效
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-concert_memoirs}
+      MYSQL_USER: ${MYSQL_USER:-concert}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-concert123456}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-421304675Sc}
+      TZ: Asia/Shanghai
+    # 端口代理：把容器内 MySQL 的 3306 映射到本机 127.0.0.1 的 3456
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3456}:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 首次启动（数据卷为空时）自动执行建库建表脚本
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  mysql_data:
+  venv:
