@@ -210,6 +210,9 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# FastAPI Cloud 本地链接配置（含 app_id/team_id，无需提交）
+.fastapicloud/
+
 # Ruff stuff:
 .ruff_cache/
 

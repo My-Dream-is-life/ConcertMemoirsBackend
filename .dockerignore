@@ -82,6 +82,9 @@ db.sqlite3
 db.sqlite3-journal
 *.sqlite3
 
+# FastAPI Cloud 本地链接配置（含 app_id/team_id，无需提交）
+.fastapicloud/
+
 # ===== IDE / 编辑器 / 操作系统 =====
 .vscode/
 .spyderproject
