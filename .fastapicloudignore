@@ -1,0 +1,130 @@
+# FastAPI Cloud 部署忽略规则（语法同 .gitignore，优先级高于 .gitignore）
+#
+# FastAPI Cloud 默认遵循 .gitignore；本文件在其基础上：
+# 1. 排除「被 git 跟踪、但部署运行不需要」的文件（Docker、文档、本地链接配置等）
+# 2. 显式兜底排除敏感文件、本地环境、缓存与临时文件
+#
+# 部署必需文件（不要忽略）：
+#   main.py, app/, pyproject.toml, uv.lock, sql/init.sql
+# 注意：不要忽略 .python-version（若存在，平台可能据此选择 Python 版本）
+
+# ---------- 被 git 跟踪、但部署不需要的文件 ----------
+Dockerfile
+docker-compose*.yml
+.dockerignore
+.gitignore
+README.md
+docs/
+.env.example
+
+# ---------- FastAPI Cloud CLI 本地配置 ----------
+.fastapicloud/
+
+# ---------- 环境变量与密钥（线上通过 FastAPI Cloud 控制台 / CLI 配置） ----------
+.env
+.env.*
+.envrc
+.pypirc
+.streamlit/secrets.toml
+
+# ---------- 虚拟环境与编译产物 ----------
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+__pypackages__/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*$py.class
+
+# ---------- 打包与分发产物 ----------
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+MANIFEST
+*.manifest
+*.spec
+
+# ---------- 测试、检查与缓存 ----------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+.tox/
+.nox/
+.hypothesis/
+.cache
+.coverage
+.coverage.*
+htmlcov/
+cover/
+coverage.xml
+nosetests.xml
+*.cover
+*.py.cover
+*.lcov
+cython_debug/
+tests/
+
+# ---------- 本地数据库、备份与日志 ----------
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
+backup.sql
+*.sql.bak
+*.sql.gz
+*.log
+*.pid
+*.rdb
+*.aof
+celerybeat-schedule*
+celerybeat.pid
+
+# ---------- IDE、编辑器、操作系统与本地工具 ----------
+.idea/
+.vscode/
+.abstra/
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+.spyderproject
+.spyproject
+.ropeproject
+.pdm-python
+.pdm-build/
+.pixi/
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+tempCodeRunnerFile.py
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- 显式确保部署必需文件不会被上述规则或 .gitignore 排除 ----------
+!main.py
+!app/
+!pyproject.toml
+!uv.lock
+!sql/init.sql

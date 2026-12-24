@@ -83,7 +83,6 @@ db.sqlite3-journal
 *.sqlite3
 
 # ===== IDE / 编辑器 / 操作系统 =====
-.idea/
 .vscode/
 .spyderproject
 .spyproject
