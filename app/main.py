@@ -4,6 +4,9 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
 
 # 导入路由模块
 from app.api.router import api_router
@@ -29,6 +32,16 @@ app = FastAPI(
     title="ConcertMemoirs Backend",
     version="0.1.0",
     lifespan=lifespan,
+)
+
+# 跨域配置：仅放行指定前端来源（来自 CORS_ORIGINS，逗号分隔）
+# PyCharm 对 Starlette 的 ParamSpec 中间件工厂类型推导有误，这里属误报（PY-70855）
+# noinspection PyTypeChecker
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

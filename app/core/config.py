@@ -24,5 +24,13 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 小时
 
+    # 允许跨域访问的前端来源，多个用英文逗号分隔（不要带结尾斜杠）
+    # 线上前端：https://www.songcarin.cn；本地开发：http://localhost:8080
+    CORS_ORIGINS: str = "https://www.songcarin.cn,http://localhost:8080"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
 
 settings = Settings()
